@@ -12,7 +12,7 @@
 ## BuildCommand protocol implementation
 
 * BuildCommand protocol original proposal: https://github.com/gocd/gocd/issues/1954
-* BuildCommand protocol Go server side implementation: https://github.com/gocd/gocd/pull/2052
+* BuildCommand protocol Go server side implementation PR: https://github.com/gocd/gocd/pull/2052
 * [agent/build_session.go](/gocd-contrib/gocd-golang-agent/tree/master/agent/build_session.go) implements processor and setting up all runtime context.
 * `type Executor func(session *BuildSession, cmd *protocol.BuildCommand) error` defines a BuildCommand executor for processing a specific BuildCommand.
 * Each build command executor is a standalone file in agent package prefixed with `command`, for example: `command_echo` executes `echo` command. (Note: test command is in [agent/test.go](/gocd-contrib/gocd-golang-agent/tree/master/agent/test.go), because a file named command_test.go will be considered as test file and excluded from agent package. :)
