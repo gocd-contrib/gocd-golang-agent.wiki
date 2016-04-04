@@ -52,3 +52,52 @@
   * "downloadDir"
   * "generateTestReport"
   * "generateProperty"
+
+## Build Commands
+
+To execute a build command, there are 3 phases:
+
+* Pre-test command execution: 
+  * 3 pre-tests:
+     * If build is canceled, do not execute command, return without error
+     * RunIfConfig: if current build status is mismatch with BuildCommand#RunIfConfig, then don't execute and return without error.
+     * Test: if a Test command exists, execute the test command in a new context (or session), if test command execution failed, don't execute command and return without error.
+* Execute command: the execution details various depending on command, see commands detail in the following section
+* Handle OnCancel and Failure
+  * If build is canceled, make sure build status is "Canceled" status and trigger OnCancel command if it existed.
+  * If build is failed, log error info to console log (so that user can see details), and mark build status to "Failed". The following build commands will continue to be executed depending on RunIfConfig.
+
+Command list:
+
+  * "compose": This command groups a list of sub commands together.
+    * No Args
+    * Has a list of SubCommands
+    * execution: loop through sub commands and execute them one by one.
+    * when sub command report build failure, should continue to execute the rest sub commands.
+  * "export": This command sets up environment variables for executing "exec" command.
+    * 3 args: name, value and secure
+    * all string type
+    * when secure == "true", should mask value with "*******"
+  * "test": This is designed to be a test command for testing file, directory or an "exec" command execution result.
+    * 2 args: "flag", "left", one SubCommand in SubCommands list depending on "flag" value
+    * string type
+    * The flag value can be "-eq", "-neq", "-d", "-nd", "-f", "-nf".
+    * when flag == "-f": "left" is a relative path to a file, test responses success when file exists
+    * when flag == "-nf": similar with "-f", but only success when file does not exist
+    * when flag == "-d": "left" is a relative path to a directory, test responses success when directory exists
+    * when flag == "-nd": similar to "-d", but only success when directory does not exist.
+    * when flag == "-eq": "left" is string content, a sub command exists in SubCommands list, execute the command and compare the execution output with value of "left".
+    * when flag == "-neq": similar to "-eq", but only success when content does not match.
+  * "exec"
+  * "echo"
+  * "uploadArtifact"
+  * "reportCurrentStatus"
+  * "reportCompleting"
+  * "mkdirs"
+  * "cleandir"
+  * "fail"
+  * "secret"
+  * "downloadFile"
+  * "downloadDir"
+  * "generateTestReport"
+  * "generateProperty"
