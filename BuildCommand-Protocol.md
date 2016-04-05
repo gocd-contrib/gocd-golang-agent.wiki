@@ -1,41 +1,49 @@
-## Data Structure
+## Data Structures
 
-* Build:
-  * Contains:
-    * A BuildCommand need to be executed
-    * BuildCommand execution context and where to to post back data during processing.
-  * Fields (all fields except BuildCommand are string type):
-    * **BuildId**: it is an unique identifier for this Build
-    * **BuildLocator**: used in constructing AgentRuntimeInfo, when agent pings or reports status to server
-    * **BuildLocatorForDisplay**: same with BuildLocator
-    * **ConsoleUrl**: build console log (output of echo command) should be cached and flushed periodically to this url.
-    * **ArtifactUploadBaseUrl**: when uploading artifacts, this is base url, the rest part of uploading url is defined in uploadArtifact command
-    * **PropertyBaseUrl**: similar with ArtifactUploadBaseUrl, used in generateProperty command
-    * **BuildCommand**: the build command need to be executed.
+**Notice**: Type of unstructured data is always string, even a boolean like field.
+Hence data type is not mentioned in this document for most of fields. Some fields may have it at start of description when it is not a string type.
 
-* BuildCommand
-  * Fields:
-    * **Name**: a string represents command name, should be lowercase characters. (see Constants)
-    * **Args**: a string to string map, when value is a complex data structure (e.g. array), encode it as JSON string
-    * **RunIfConfig**: GoCD's runIf configuration, see Constants for all valid values and GoCD document for how it works.
-    * **SubCommands**: some commands may have sub commands, e.g. compose.
-    * **WorkingDirectory**: all commands have working directory specified, it is a relative path to agent's working directory
-    * **Test**: is a BuildCommand, most of time it is "test" command; Test command is a pre-test for running build command it belongs to. If Test command executed and failed, the build command it belongs to should not be executed. However, Test command execution result should not be propagated into existing build command execution context (e.g. should not fail build). Console output of Test command should not be merged into main build console log.
-    * **OnCancel**: is a BuildCommand. User can define it on server side. When Build is canceled, OnCancel of current executing BuildCommand will be executed. When current BuildCommand is a sub command of another BuildCommand, then OnCancel of that BuildCommand will also be executed. Similar to Test command, OnCancel execution result will be ignored. Notice, console log of OnCancel BuildCommand should be merged into build console log. So that user can observe the OnCancel task execution.
+#### Build:
+
+A Build contains everything need for running a job defined on Go server.
+It has 2 parts:
+
+1. A BuildCommand need to be executed
+2. BuildCommand execution context and where to to post back data during processing.
+
+**Fields**:
+
+|Name                  |Description                                                           |
+|----------------------|----------------------------------------------------------------------|
+|BuildId               | An unique identifier for this Build, server generated|
+|BuildLocator          | used in constructing AgentRuntimeInfo, when agent pings or reports status to server|
+|BuildLocatorForDisplay|same with BuildLocator|
+|ConsoleUrl            |build console log (output of echo command) should be cached and flushed periodically to this url.|
+|ArtifactUploadBaseUrl |when uploading artifacts, this is base url, the rest part of uploading url is defined in uploadArtifact command|
+|PropertyBaseUrl       |similar with ArtifactUploadBaseUrl, used in generateProperty command|
+|BuildCommand          |the build command need to be executed.|
+
+#### BuildCommand
+
+**Fields**:
+
+|Name             |Description                                                           |
+|-----------------|----------------------------------------------------------------------|
+|Name             | a string represents command name, should be lowercase characters. (see Constants)|
+|Args             |a string to string map, when value is a complex data structure (e.g. array), encode it as JSON string|
+|RunIfConfig      |GoCD's runIf configuration, see Constants for all valid values and GoCD document for how it works.|
+|SubCommands      |some commands may have sub commands, e.g. compose.|
+|WorkingDirectory |all commands have working directory specified, it is a relative path to agent's working directory|
+|Test             |is a BuildCommand, most of time it is "test" command; Test command is a pre-test for running build command it belongs to. If Test command executed and failed, the build command it belongs to should not be executed. However, Test command execution result should not be propagated into existing build command execution context (e.g. should not fail build). Console output of Test command should not be merged into main build console log.|
+|OnCancel         |is a BuildCommand. User can define it on server side. When Build is canceled, OnCancel of current executing BuildCommand will be executed. When current BuildCommand is a sub command of another BuildCommand, then OnCancel of that BuildCommand will also be executed. Similar to Test command, OnCancel execution result will be ignored. Notice, console log of OnCancel BuildCommand should be merged into build console log. So that user can observe the OnCancel task execution.|
 
 ## Constants
 
-* Build Status Description:
-  * "Passed"
-  * "Failed"
-  * "Cancelled"
+**Build Status**: "Passed", "Failed" and "Cancelled"
 
-* RunIfConfig Values:
-  * "any"
-  * "passed"
-  * "failed"
+**RunIfConfig**: "any", "passed", and "failed"
 
-* BuildCommand Names:
+**BuildCommand Name**:
   * "compose"
   * "export"
   * "test"
@@ -69,35 +77,21 @@ To execute a build command, there are 3 phases:
 
 Command list:
 
-  * "compose": This command groups a list of sub commands together.
-    * No Args
-    * Has a list of SubCommands
-    * execution: loop through sub commands and execute them one by one.
-    * when sub command report build failure, should continue to execute the rest sub commands.
-  * "export": This command sets up environment variables for executing "exec" command.
-    * 3 args: name, value and secure
-    * all string type
-    * when secure == "true", should mask value with "*******"
-  * "test": This is designed to be a test command for testing file, directory or an "exec" command execution result.
-    * 2 args: "flag", "left", one SubCommand in SubCommands list depending on "flag" value
-    * string type
-    * The flag value can be "-eq", "-neq", "-d", "-nd", "-f", "-nf".
-    * when flag == "-f": "left" is a relative path to a file, test responses success when file exists
-    * when flag == "-nf": similar with "-f", but only success when file does not exist
-    * when flag == "-d": "left" is a relative path to a directory, test responses success when directory exists
-    * when flag == "-nd": similar to "-d", but only success when directory does not exist.
-    * when flag == "-eq": "left" is string content, a sub command exists in SubCommands list, execute the command and compare the execution output with value of "left".
-    * when flag == "-neq": similar to "-eq", but only success when content does not match.
-  * "exec"
-  * "echo"
-  * "uploadArtifact"
-  * "reportCurrentStatus"
-  * "reportCompleting"
-  * "mkdirs"
-  * "cleandir"
-  * "fail"
-  * "secret"
-  * "downloadFile"
-  * "downloadDir"
-  * "generateTestReport"
-  * "generateProperty"
+|Name             |Args |SubCommands|Execution description|
+|-----------------|-----|-----------|------------------------------------------------------|
+|compose          |None |           |list of BuildCommand|Loop through sub commands and execute them one by one. When sub command report build failure, should continue to execute the rest sub commands.|
+|export           |3 arguments: name, value and secure|None|This command sets up environment variables for executing "exec" command. When secure == "true", should mask value with "*******"|
+|test             |2 arguments: flag and left|one sub command when flag == "-eq" or "-neq"| Depending on flag, execution is different. Supported flags: -f, -nf, -d, -nd, -eq, -neq. "f" means file; "d" is directory; "eq" is content equal; "n" is not; for example: -f is success when a relative file path given by "left" argument exists. Similarly, -d is success when a relative directory path given by "left" argument exists. "eq" is special, we need execute a command in SubCommands list and comparing the execution result with "left" field value.|
+|exec             |2 arguments: command and args|None| Execute command with given args in a sub process. The args value is a JSON encoded string, after decoded from JSON, the data should be an array of string.|
+|echo             |1 argument: line | None | output the line value to build console|
+|uploadArtifact   |3 arguments: src, dest and ignoreUnmatchError| None | "ignoreUnmatchError" is designed for the case we don't want to fail the build if we couldn't find any artifacts to upload by "src" argument. "src" and "dest" are user input in Go server, when they defines artifacts for a job. We also need generate checksum for files uploaded to server. If "src" was a directory, then zip the directory and upload the zip file, but checksum should be files in the directory (please checkout Go job checksum file for details of checksum file format). The post url is composed from ***ArtifactUploadBaseUrl*** defined in ***Build*** with "dest"|
+|reportCurrentStatus| 1 argument: status| None | send a report message back to server through websocket channel with **Report** data structure|
+|reportCompleting|None| None|same with reportCurrentStatus, the Report must include current build status (jobResult)|
+|mkdirs|1 argument: path| None | make directory given by "path" argument, the "path" is a relative path|
+|cleandir| 2 argument: path and allowed| None | Remove all files and directories inside working directory and not in "allowed" list. "allowed" value is a string list (relative file/directory path) and encoded by JSON.
+|fail                 |1 argument: message| None | fail build with given "message"|
+|secret               |2 arguments: value and substitution| None | Replace "value" in console output from **echo** command or sub process output of **exec** command with "substitution", if no "substitution" value, use "*******" instead|
+|downloadFile| 5 arguments: src, url, dest, checksumUrl, checksumFile| None| "src" is source file relative path, "url" is source file url, "dest" is location to store downloaded file; "checksumUrl" and "checksumFile" are generated by **uploadArtifact** command, you can download it and use it verify downloaded source file. Notice: source file maybe already downloaded, use checksum to verify existing "dest" file|
+|downloadDir|5 arguments: src, url, dest, checksumUrl, checksumFile| None| similar to **downloadFile**, except, the "url" is a zip file that zipped src directory, you need unzip them into "dest" directory.|
+|generateTestReport| 2 arguments: srcs, uploadPath| None | "srcs" is what user input when defining test artifacts. Go server will merge all user's test artifacts' source into "srcs". "srcs" is a string list encoded by JSON. To execute this command, we need search in working directory to find all files matching "srcs", then merge all of test reports found into one and generate a HTML report and upload HTML report to "uploadPath" by **uploadArtifact** command (use "uploadPath" as "dest" argument)|
+|generateProperty|3 arguments: name, src and xpath| None | "src" is an XML file path related to working directory, use "xpath" to match XML file content and extract value or text content, then post to a url composed **PropertyBaseUrl** and "name" argument|
