@@ -37,9 +37,41 @@ It has 2 parts:
 |Test             |is a BuildCommand, most of time it is "test" command; Test command is a pre-test for running build command it belongs to. If Test command executed and failed, the build command it belongs to should not be executed. However, Test command execution result should not be propagated into existing build command execution context (e.g. should not fail build). Console output of Test command should not be merged into main build console log.|
 |OnCancel         |is a BuildCommand. User can define it on server side. When Build is canceled, OnCancel of current executing BuildCommand will be executed. When current BuildCommand is a sub command of another BuildCommand, then OnCancel of that BuildCommand will also be executed. Similar to Test command, OnCancel execution result will be ignored. Notice, console log of OnCancel BuildCommand should be merged into build console log. So that user can observe the OnCancel task execution.|
 
+#### AgentIdentifier
+
+|Name|Description|
+|----|-----------|
+|HostName |Agent host name, for display on Go server agent list page|
+|IpAddress| Agent ip address, for display on Go server agent list page|
+|Uuid     | identifier of agent|
+
+#### AgentBuildingInfo
+
+|Name|Description|
+|----|-----------|
+|BuildingInfo|***buildLocatorForDisplay*** defined in ***Build***|
+|BuildLocator|***buildLocator*** defined in ***Build***|
+
+#### AgentRuntimeInfo
+
+|Name|Description|
+|----|-----------|
+|Identifier| ***AgentIdentifier*** defined above|
+|BuildingInfo | ***AgentBuildingInfo*** defined above|
+|RuntimeStatus| Agent runtime status: Idle or Building. Server side has more status, but Agent only reports these 2|
+|Location| Agent working directory|
+|UsableSpace|total available disk space|
+|OperatingSystemName| OS name |
+|Cookie| When Agent registered on server, server will send a cookie string to agent, this is it|
+|AgentLauncherVersion|Agent launcher version if it had one|
+|ElasticPluginId| Elastic plugin id, when agent is launched by elastic-agents plugin on Go server|
+|ElasticAgentId| Elastic agent id, when agent is launched by elastic-agents plugin on Go server|
+|SupportsBuildCommandProtocol| Always "true", tell server to use BuildCommand protocol in communication|
+
 ## Constants
 
 **Build Status**: "Passed", "Failed" and "Cancelled"
+**Agent Runtime Status**: "Idle", "Building"
 
 **RunIfConfig**: "any", "passed", and "failed"
 
@@ -79,7 +111,7 @@ Command list:
 
 |Name             |Args |SubCommands|Execution description|
 |-----------------|-----|-----------|------------------------------------------------------|
-|compose          |None |   None    |list of BuildCommand|Loop through sub commands and execute them one by one. When sub command report build failure, should continue to execute the rest sub commands.|
+|compose          |None |list of BuildCommand|Loop through sub commands and execute them one by one. When sub command report build failure, should continue to execute the rest sub commands.|
 |export           |name, value and secure|None|This command sets up environment variables for executing "exec" command. When secure == "true", should mask value with "*******"|
 |test             |flag and left|one sub command when flag == "-eq" or "-neq"| Depending on flag, execution is different. Supported flags: -f, -nf, -d, -nd, -eq, -neq. "f" means file; "d" is directory; "eq" is content equal; "n" is not; for example: -f is success when a relative file path given by "left" argument exists. Similarly, -d is success when a relative directory path given by "left" argument exists. "eq" is special, we need execute a command in SubCommands list and comparing the execution result with "left" field value.|
 |exec             |command and args|None| Execute command with given args in a sub process. The args value is a JSON encoded string, after decoded from JSON, the data should be an array of string.|
