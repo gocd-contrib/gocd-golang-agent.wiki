@@ -68,6 +68,15 @@ It has 2 parts:
 |ElasticAgentId| Elastic agent id, when agent is launched by elastic-agents plugin on Go server|
 |SupportsBuildCommandProtocol| Always "true", tell server to use BuildCommand protocol in communication|
 
+#### Report
+
+|Name|Description|
+|----|-----------|
+|BuildId| Come from ***Build***|
+|Result| Build status |
+|JobState| it is the value of ***reportCurrentStatus*** "status" argument, defined by Go server|
+|AgentRuntimeInfo| an ***AgentRuntimeInfo***|
+
 ## Constants
 
 **Build Status**: "Passed", "Failed" and "Cancelled"
