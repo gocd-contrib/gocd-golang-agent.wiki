@@ -80,6 +80,7 @@ It has 2 parts:
 ## Constants
 
 **Build Status**: "Passed", "Failed" and "Cancelled"
+
 **Agent Runtime Status**: "Idle", "Building"
 
 **RunIfConfig**: "any", "passed", and "failed"
