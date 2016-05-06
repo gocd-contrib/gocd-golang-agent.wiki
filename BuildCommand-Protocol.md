@@ -87,6 +87,9 @@ It has 2 parts:
 
 **BuildCommand Name**:
   * "compose"
+  * "cond"
+  * "and"
+  * "or"
   * "export"
   * "test"
   * "exec"
@@ -101,7 +104,7 @@ It has 2 parts:
   * "downloadFile"
   * "downloadDir"
   * "generateTestReport"
-  * "generateProperty"
+  * "generateProperty" (not support yet)
 
 ## Build Commands
 
@@ -122,6 +125,9 @@ Command list:
 |Name             |Args/SubCommands|Execution description|
 |-----------------|---------------|------------------------------------------------------|
 |compose          |list of BuildCommand|Loop through sub commands and execute them one by one. When sub command report build failure, should continue to execute the rest sub commands.|
+|cond             |list of BuildCommand|Like "if {action1} else {action2}" control statement, first command is a test command, then following a command for the case test command is success, you can add multiple pairs, then following with a command to cover last "else" case|
+|or               |list of BuildCommand|Execute all commands as test command, pass if any command succeed|
+|and              |list of BuildCommand|Execute all commands as test command, pass if all commands succeed|
 |export           |Args: name, value and secure|This command sets up environment variables for executing "exec" command. When secure == "true", should mask value with "*******"|
 |test             |Args: flag and left; one sub command when flag == "-eq" or "-neq"| Depending on flag, execution is different. Supported flags: -f, -nf, -d, -nd, -eq, -neq. "f" means file; "d" is directory; "eq" is content equal; "n" is not; for example: -f is success when a relative file path given by "left" argument exists. Similarly, -d is success when a relative directory path given by "left" argument exists. "eq" is special, we need execute a command in SubCommands list and comparing the execution result with "left" field value.|
 |exec             |Args: command and args| Execute command with given args in a sub process. The args value is a JSON encoded string, after decoded from JSON, the data should be an array of string.|
