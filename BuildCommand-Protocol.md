@@ -104,7 +104,7 @@ It has 2 parts:
   * "downloadFile"
   * "downloadDir"
   * "generateTestReport"
-  * "generateProperty" (not support yet)
+  * "generateProperty"
 
 ## Build Commands
 
