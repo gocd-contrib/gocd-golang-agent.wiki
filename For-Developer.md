@@ -1,3 +1,10 @@
+## Overview
+
+* Most of development work can be done without a gocd development environment. We have a "real" gocd server implemented in golang, so you can implement all features basing on this server, checkout **agent/build_session_test.go** for how to implement a feature test.
+* You can start with exploring **main.go** and **agent/agent.go** for understanding how agent works.
+* For integration test with latest changes, you need checkout https://github.com/gocd/gocd, please see gocd readme for details of setup development environment. No special configuration needed, launch gocd development server is enough for integration.
+* You can also download latest GoCD installer for integration test if changes were not related to latest protocol changes. There is no specific configuration needed.
+
 ## Project Structure
 
 * **agent**: main package
